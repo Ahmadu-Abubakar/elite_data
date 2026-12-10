@@ -34,9 +34,32 @@ class InvalidCredentialsError(AuthError):
     pass
 
 class EmailNotVerifiedError(AuthError):
-    def __init__(self, message="Email address has not been verified.", email=None):
+    def __init__(self, message="Please verify your Email first!.", email=None):
         super().__init__(message)
-        self.email = email 
+        self.email = email
+    pass
+
+class MissingUserError(AuthError):
+    """Raised when User is missing from certain record"""
+    pass
+
+
+# Otp exceptions handler
+class OtpException(Exception):
+    """Raised when otp issue happens!."""
+    pass
+class MissingKeyError(OtpException):
+    """Raised when key is missing!. """
+    pass
+
+class EmailDeliveryError(OtpException):
+    """Raised when the email delivery fails"""
+    pass
+
+class OtpExpiredError(OtpException):
+    """Raised when otp timeout """
+    pass
+
 
 
 

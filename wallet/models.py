@@ -1,7 +1,8 @@
 from django.db import models
 from accounts.models import User
 from decimal import Decimal
-
+import uuid
+from purchase.models import Purchase
 
 class Wallet(models.Model):
     user = models.OneToOneField(
@@ -47,6 +48,47 @@ class Wallet(models.Model):
     def __str__(self):
         return f"{self.user.email} wallet"
     
+
+
+class Reserve(models.Model):
+
+    class ReserveState(models.TextChoices):
+        HELD = "HELD", "held"
+        CAPTURED = "CAPTURED", "captured"
+        RELEASED = "RELEASED", "released"
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+
+    purchase = models.OneToOneField(
+        Purchase,
+        on_delete=models.PROTECT,
+        related_name="reservation",
+        editable=False
+    )
+
+    wallet = models.ForeignKey(
+        Wallet,
+        on_delete=models.PROTECT,
+        related_name="reservations"
+    )
+
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=ReserveState.choices,
+        default=ReserveState.HELD
+    )
+
+
+
 
 
 # Create your models here.

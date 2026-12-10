@@ -1,0 +1,8 @@
+
+elite_venv/
+__pycache__/
+*.py[cod]
+.env
+.git/
+.gitignore
+db.sqlite3

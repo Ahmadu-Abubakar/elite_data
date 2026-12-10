@@ -1,13 +1,13 @@
 from rest_framework import serializers
 from django.contrib.auth.password_validation import validate_password
-from .models import User, Profile
+from .models import User
 
 from wallet.services import create_wallet
 from django.db import transaction
 
 
 from django.core.exceptions import ValidationError as DjangoValidationError
-
+from django.core.validators import RegexValidator
 
 class RegisterSerializer(serializers.ModelSerializer):
 
@@ -75,3 +75,21 @@ class RefreshTokenSerializer(
 ):
     refresh_token = serializers.CharField()
 
+
+
+
+class OtpVerificationSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    code = serializers.CharField(
+        min_length=6,
+        max_length=6,
+        required=True,
+        write_only=True,
+        validators=[
+            RegexValidator(
+                regex=r'^\d{6}$',
+                message='OTP code must be exactly 6 digits long.',
+                code='invalid_otp_format'
+            )
+        ]
+    )

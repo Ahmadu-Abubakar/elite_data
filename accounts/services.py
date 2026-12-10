@@ -1,9 +1,10 @@
 from django.conf import settings
-from .models import User
+from .models import User, UserOTP
 import logging
-from core.email_service import send_email
 from . token_service import generate_access_token, generate_refresh_token
 from .exception_handler import *
+
+from .otp_services import store_and_deliver_otp
 
 logger = logging.getLogger(__name__)
     
@@ -11,11 +12,10 @@ logger = logging.getLogger(__name__)
 
 # authenticate user___________
 
-def authenticate_user(email, password):
 
+def authenticate_user(email, password):
     try:
         user = User.objects.get(email=email)
-
     except User.DoesNotExist:
         raise InvalidCredentialsError(
             "Invalid email or password"
@@ -26,56 +26,36 @@ def authenticate_user(email, password):
             "Invalid email or password"
         )
 
-    if not user.email_verified:
-        logger.warning(
-            "Login attempt by unverified user: %s",
-            user.id
+    if not user.is_active:
+        raise InvalidCredentialsError(
+            "Invalid email or password"
         )
 
-        raise EmailNotVerifiedError(
-            email=email
-        )
     return user
-
-
-    
-
-# sending email verification toke____
-def send_verification_email(user, token):
-    subject = "Verify your EliteData account"
-
-    verification_url = (
-        f"http://localhost:8000/api/accounts/verify/{token}/"
-    )
-    body = (
-        "Welcome to EliteData.\n\n"
-        "Please verify your email address by visiting:\n\n"
-        f"{verification_url}\n\n"
-        "If you did not create this account, ignore this email."
-    )
-    send_email(
-        recipient=user.email,
-        subject=subject,
-        body=body,
-    )
 
 
 
 # logging-in user____________
+
 def login_user(email, password):
     user = authenticate_user(email, password)
 
-    if not user.is_active:
-        logger.warning("Invalid user trying to login !.")
-        raise AuthError("authentication failed.")
+    if not user.email_verified:
+        # Request verification OTP here.
+        purpose = UserOTP.Purpose.EMAIL
+        try:
+            store_and_deliver_otp(user, purpose)
+        except EmailDeliveryError as e:
+            raise EmailDeliveryError(str(e))
+        raise EmailNotVerifiedError(email=email)
 
     access_token = generate_access_token(user)
     refresh_token = generate_refresh_token(user)
 
     return {
-        "access_token" : access_token,
-        "refresh_token"  : refresh_token,
-        "user" : {
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+        "user": {
             "user_id": user.id,
             "email": user.email,
             "username": user.username

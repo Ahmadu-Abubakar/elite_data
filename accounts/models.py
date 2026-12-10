@@ -1,6 +1,10 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser 
 
+    
+from django.db.models import Q
+
+
 class User(AbstractUser):
 
     email = models.EmailField(unique=True)
@@ -33,7 +37,7 @@ class Profile(models.Model):
 
 
 
-class OTP(models.Model):
+class UserOTP(models.Model):
 
     class Status(models.TextChoices):
         PENDING = "PENDING", "pending"
@@ -69,6 +73,14 @@ class OTP(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     expired_at = models.BigIntegerField(null=True)
     consumed_at = models.DateTimeField(null=True)
+    resend_cooldown = models.BigIntegerField(null=True)
 
-
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "purpose"],
+                condition=Q(status="ACTIVE"),
+                name="unique_active_otp_per_user_purpose"
+            )
+        ]
 

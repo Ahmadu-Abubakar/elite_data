@@ -1,6 +1,6 @@
 # send email infrastructure 
 # core/email_service.py
-
+from accounts.exception_handler import EmailDeliveryError
 import logging
 
 from django.conf import settings
@@ -9,14 +9,7 @@ from django.core.mail import send_mail
 
 logger = logging.getLogger(__name__)
 
-
-def send_email(
-    *,
-    recipient: str,
-    subject: str,
-    body: str,
-) -> None:
-
+def send_email(*, recipient, subject, body):
     try:
         send_mail(
             subject=subject,
@@ -26,9 +19,8 @@ def send_email(
             fail_silently=False,
         )
 
-    except Exception:
-        logger.exception(
-            "Failed to send email to %s",
-            recipient,
-        )
-        raise
+    except Exception as exc:
+        logger.exception("Email delivery failed")
+        raise EmailDeliveryError(
+            "Unable to deliver email."
+        ) from exc

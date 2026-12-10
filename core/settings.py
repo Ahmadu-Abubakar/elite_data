@@ -79,7 +79,16 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
          'rest_framework.permissions.IsAuthenticated',
     ], 
+# Throttle setting
 
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.ScopedRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "otp_resend": "1/minutes",
+    },
+
+    "EXCEPTION_HANDLER": "core.exceptions.custom_exception_handler",
 
 }
 
@@ -101,9 +110,13 @@ INSTALLED_APPS = [
     'background_worker',
     "monitoring",
     "notifications",
+    'purchase',
 
     # connection to frontend
     "corsheaders",
+
+    # celery connection
+    "django_celery_beat",
 ]
 
 MIDDLEWARE = [
@@ -197,3 +210,13 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 DEFAULT_FROM_EMAIL = "noreply@elitedata.local"
 
+
+# Celery settings
+CELERY_BROKER_URL = env(
+    "CELERY_BROKER_URL",
+    default="redis://localhost:6379/0",
+)
+
+CELERY_TIMEZONE = "Africa/Lagos"
+
+CELERY_ENABLE_UTC = True

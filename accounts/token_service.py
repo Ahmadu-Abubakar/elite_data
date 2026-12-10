@@ -93,53 +93,6 @@ def decode_token(token, purpose):
     return payload
     
 
-# verifying jwt token
-def verify_email_verification_token(token):
-
-
-    try:
-
-        payload = decode_token(
-            token, 
-            "email_verification"
-        )
-        
-        user = User.objects.get(
-            id=payload.get("user_id")
-        )
-
-        if user.email_verified: 
-            return user
-
-        user.email_verified = True
-        user.save(update_fields=["email_verified"])
-
-        logger.info(
-            f"User {user.id} verified email"
-        )
-
-        return user
-    
-
-    except jwt.ExpiredSignatureError:
-        logger.warning(
-            "Expired verification token"
-        )
-        raise InvalidTokenError("Invalid token")
-
-    except jwt.InvalidTokenError:
-        logger.warning(
-            "Invalid verification token"
-        )
-        raise InvalidTokenError("Invalid verification token")
-
-    except User.DoesNotExist:
-        logger.warning(
-            "Verification token references missing user"
-        )
-        raise InvalidTokenError()
-
-
 
 def verify_refresh_token(token):
     try : 
@@ -190,6 +143,11 @@ def refresh_access_token(token):
     )
 
     return {
-        "access_token": access_token 
+        "access_token": access_token ,
+        "user"  : {
+            "user_id" : user.id,
+            "email" : user.email,
+            "username" : user.username
+        }
     }
 

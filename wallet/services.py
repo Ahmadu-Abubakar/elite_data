@@ -109,7 +109,7 @@ def credit_wallet(wallet, amount):
 
 def create_transaction(wallet, payload):
     
-    transaction =Transaction.objects.create(
+    transaction = Transaction.objects.create(
         wallet=wallet,
         amount=payload['amount'],
         status=Transaction.Status.SUCCESS,

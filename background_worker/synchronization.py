@@ -136,13 +136,16 @@ class SynchronizationRun:
             for plan in db_data 
         }
 
+        # tracking each plan separately 
+        successful_plans, failed_tracks = incoming_data
         incoming_lookup = {
             (plan["provider_plan_id"], plan["provider_name"]) : plan
-            for plan in incoming_data
+            for plan in successful_plans
         }
 
 
 
+        
 
         for key, db_plan in db_lookup.items():
 
